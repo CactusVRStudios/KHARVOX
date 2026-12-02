@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(KHARVOX VERSION 1.5.0 LANGUAGES C CXX)
+project(KHARVOX VERSION 1.6.0 LANGUAGES C CXX)
 
 include(CTest)
 option(KHARVOX_BUILD_SFS_COMPILER "Build the native SFS shader transformer" OFF)
@@ -367,6 +367,10 @@ if(BUILD_TESTING)
     tests/grip_threshold_policy_tests.cpp)
   target_compile_features(KharvoxGripThresholdPolicyTests PRIVATE cxx_std_17)
   add_test(NAME grip-threshold-policy COMMAND KharvoxGripThresholdPolicyTests)
+
+  add_executable(KharvoxPauseStickHoldTests tests/pause_stick_hold_tests.cpp)
+  target_compile_features(KharvoxPauseStickHoldTests PRIVATE cxx_std_17)
+  add_test(NAME pause-stick-hold COMMAND KharvoxPauseStickHoldTests)
 
   add_executable(KharvoxSnapTurnStereoPolicyTests
     tests/snap_turn_stereo_policy_tests.cpp)

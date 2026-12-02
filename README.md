@@ -52,7 +52,7 @@ For setup help, testing feedback and community support, visit the [Flat2VR Disco
 | X | Dossier |
 | Y | Switch weapon modification |
 | Stick | Move |
-| Stick click | Menu / Pause |
+| Stick click | Hold for 1 second to pause. Click again to resume. |
 
 #### Right controller
 
@@ -75,7 +75,7 @@ In menus, **A** confirms and **B** goes back. Full-screen interfaces preserve th
 
 - Left Trigger and Grip become Fire and weapon modification; the left hand holds the weapon.
 - Right Trigger and Grip become Equipment and two-hand support.
-- Left Stick click becomes Use / Melee / Glory Kill; Right Stick click becomes Menu / Pause.
+- Click the left stick for Use / Melee / Glory Kill. Hold the right stick click for 1 second to pause, then click again to resume.
 - Face buttons and stick axes stay in their standard physical positions.
 
 #### Left Hand mode — Button and Stick swap

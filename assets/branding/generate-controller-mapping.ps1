@@ -131,7 +131,7 @@ try {
 
     # Left Touch controller: one callout per physical control.
     Draw-Callout $graphics $linePen $ringPen $textBrush $bodyFont $leftFormat `
-        @("Stick`tMove", "Stick click`tMenu / Pause") 45 176 `
+        @("Stick`tMove", "Stick click`tHold 1 second", "`tto pause") 45 176 `
         ([System.Drawing.Point]::new(710, 246)) $true
     Draw-Callout $graphics $linePen $ringPen $textBrush $bodyFont $leftFormat `
         @("Y`tSwitch weapon", "`tmodification") 45 274 `

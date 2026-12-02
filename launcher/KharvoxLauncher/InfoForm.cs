@@ -810,10 +810,10 @@ internal sealed class InfoForm : Form
             "X                 Dossier\n" +
             "Y                 Switch weapon mod\n" +
             "Stick             Move\n" +
-            "Stick click       Menu / Pause");
+            "Stick click       Hold 1 second to pause");
         AddHeading(page, "Menus");
         AddParagraph(page,
-            "A confirms and B goes back. Full-screen interfaces preserve the selected handedness layout. Physical Glory Kills follow the launcher setting rather than replacing normal menu input.");
+            "A confirms and B goes back. Click the pause stick again to resume. Full-screen interfaces preserve the selected handedness layout. Physical Glory Kills follow the launcher setting rather than replacing normal menu input.");
         AddColumnBreak(page);
         AddWideArtworkRightSpacer(page);
         AddHeading(page, "Right controller");
@@ -837,7 +837,7 @@ internal sealed class InfoForm : Form
         AddHeading(page, "Left Hand mode — Button swap");
         AddBullet(page, "Left Trigger / Grip become Fire and weapon mod; the left hand holds the weapon.");
         AddBullet(page, "Right Trigger / Grip become Equipment and two-hand support.");
-        AddBullet(page, "Left Stick click becomes Use, Melee / Glory Kill; Right Stick click becomes Menu / Pause.");
+        AddBullet(page, "Click the left stick for Use, Melee / Glory Kill. Hold the right stick click for 1 second to pause.");
         AddBullet(page, "Face buttons and stick axes stay in their standard physical positions.");
         AddHeading(page, "Left Hand mode — Button and Stick swap");
         AddBullet(page, "Uses the trigger, grip and stick-click swap described above.");

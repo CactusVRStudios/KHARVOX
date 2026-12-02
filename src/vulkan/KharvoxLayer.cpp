@@ -772,7 +772,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkNegotiateLoaderLayerInterfaceVersion(VkNegotiat
         return VK_ERROR_INITIALIZATION_FAILED;
     }
     KharvoxCameraInstallDiagnosticHook();
-    logLine("Layer loaded build=1.5.0.1510 runtimeDir=" + kharvox::runtimePathA("."), true);
+    logLine("Layer loaded build=1.6.0.1600 runtimeDir=" + kharvox::runtimePathA("."), true);
     logLine("Loader negotiation successful"); return VK_SUCCESS;
 }
 

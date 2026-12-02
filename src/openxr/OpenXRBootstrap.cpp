@@ -50,6 +50,7 @@
 #include "CinewindowPosePolicy.h"
 #include "HandsJumpPolicy.h"
 #include "GripThresholdPolicy.h"
+#include "PauseStickHold.h"
 #include "EquipmentGripPolicy.h"
 #include "MovementDirectionPolicy.h"
 #include "SnapTurnStereoPolicy.h"
@@ -236,6 +237,7 @@ struct State {
     kharvox::WeaponWheelStickHapticState wheelStickHaptics{};
     bool motionWheelEnabled{true}; kharvox::MotionWeaponWheelState motionWheelState{};
     bool chainsawArmed{true},pausePressed{};
+    kharvox::PauseStickHold pauseStickHold;
     XrTime weaponSelectPressedTime{},weaponSwitchPulseUntil{},chainsawPulseUntil{};
     XrTime usePulseUntil{},meleePulseUntil{};
     bool immersiveCinematics{immersiveCinematicsRequested()};
@@ -2041,15 +2043,22 @@ void updateWeapon6Dof(){
 
 
 }
+void cancelPauseInput(){
+    s.pauseStickHold.cancel();
+    s.pausePressed=false;
+    if(virtualButtons.fetch_and(static_cast<WORD>(~XINPUT_GAMEPAD_START),std::memory_order_relaxed)&XINPUT_GAMEPAD_START)
+        virtualPacket.fetch_add(1,std::memory_order_relaxed);
+}
 void updateGameplayActions(XrTime displayTime){
-    if(!s.actionsReady){s.primaryFireDown=false;return;}
+    if(!s.actionsReady){cancelPauseInput();s.primaryFireDown=false;return;}
     *reinterpret_cast<int*>(doomFloat(0x5B64540))=0;
     holdNativeTurnCvars(manualTurnCarrierSpeed());
     static bool yawSpeedHoldLogged=false;
     if(!yawSpeedHoldLogged){yawSpeedHoldLogged=true;std::ostringstream o;o<<"[TURN] holding live joy_yawSpeed current-value RVA 0x"<<std::hex<<joyYawSpeedCurrentRva<<std::dec<<" at "<<manualTurnCarrierSpeed()<<" only for hidden body catch-up; visible Smooth Turn uses OpenXR frame time";log(o.str());}
     XrActiveActionSet active{s.gameplayActionSet,XR_NULL_PATH}; XrActionsSyncInfo sync{XR_TYPE_ACTIONS_SYNC_INFO}; sync.countActiveActionSets=1; sync.activeActionSets=&active;
-    if(XR_FAILED(s.syncActionsFn(s.session,&sync))
+    if(s.syncActionsFn(s.session,&sync)!=XR_SUCCESS
         ||s.sessionState!=XR_SESSION_STATE_FOCUSED){
+        cancelPauseInput();
         s.motionWheelState={};
         s.wheelStickHaptics={};
         s.equipmentGrip.cancel();
@@ -2521,9 +2530,16 @@ void updateGameplayActions(XrTime displayTime){
             +(missionInfoDown?"pressed":"released"));
     s.missionInfoPressed=missionInfoDown;
     const bool switchWeaponModDown=readBooleanAction(s.doomSwitchWeaponMod);
-    const bool pauseDown=readBooleanAction(s.doomPause);
+    XrActionStateGetInfo pauseInfo{XR_TYPE_ACTION_STATE_GET_INFO};
+    pauseInfo.action=s.doomPause;
+    XrActionStateBoolean pauseState{XR_TYPE_ACTION_STATE_BOOLEAN};
+    const bool pauseActive=s.getActionStateBoolean(s.session,&pauseInfo,&pauseState)==XR_SUCCESS
+        &&pauseState.isActive&&xinputHookReady;
+    const bool pauseDown=s.pauseStickHold.update(pauseActive,pauseState.currentState,pauseMenu,
+        pauseState.lastChangeTime,kharvox::PauseStickHold::Clock::now());
     const bool restrictedLeftHandSwap=s.leftHanded&&!s.leftHandSwapSticks;
-    if(pauseDown&&!s.pausePressed)log(std::string("[INPUT] ")+pauseHandName()+" thumbstick click -> native JOY9/start pause");
+    if(pauseDown&&!s.pausePressed)log(std::string("[INPUT] ")+pauseHandName()
+        +(pauseMenu?" thumbstick click -> resume":" thumbstick held 1 s -> pause"));
     s.pausePressed=pauseDown;
     if(xinputHookReady){
         // Full-screen game interfaces are native gamepad UIs, not gameplay.
@@ -2963,6 +2979,7 @@ void pollEvents(){
                 focusDoomWindow();
             }
             if(c.state!=XR_SESSION_STATE_FOCUSED){
+                cancelPauseInput();
                 // A headset put on later must not inherit the earlier menu height.
                 resetCinewindowAnchorState();
                 const auto reason=(c.state==XR_SESSION_STATE_STOPPING

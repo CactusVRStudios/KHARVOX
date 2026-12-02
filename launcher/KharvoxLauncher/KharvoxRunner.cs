@@ -143,7 +143,7 @@ internal sealed class KharvoxLaunchOptions
 
 internal static class KharvoxRunner
 {
-    internal const string BuildId = "2026.11.25-launcher-v1.5";
+    internal const string BuildId = "2026.12.02-launcher-v1.6";
     private const string LayerName = "VK_LAYER_KHARVOX_OPENXR";
     private const string RegistryPath = @"SOFTWARE\Khronos\Vulkan\ImplicitLayers";
     private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
@@ -302,8 +302,8 @@ internal static class KharvoxRunner
         using var launchGate = AcquireLaunchGate();
         using var launchState = BeginLaunch();
         EnsureNoRunningDoom();
-        if (FileVersionInfo.GetVersionInfo(dllPath).FileVersion != "1.5.0.1510")
-            throw new InvalidOperationException("KHARVOX 1.5 requires the bundled KharvoxLayer.dll. Extract the complete release into its own folder.");
+        if (FileVersionInfo.GetVersionInfo(dllPath).FileVersion != "1.6.0.1600")
+            throw new InvalidOperationException("KHARVOX 1.6 requires the bundled KharvoxLayer.dll. Extract the complete release into its own folder.");
         using var gameIntro = await VrGameIntroSession.StartAsync(runtimeDir, statusUpdate, disableVrIntro: options.DisableVrIntro).ConfigureAwait(false);
         WriteManifest(manifestPath, dllPath);
         EnsureNativeControllerBindings(options.BackWeapon);
